@@ -1,6 +1,7 @@
 """Build smoke test: every page exists, every metric carries "Sample data", downloads exist."""
 
 import re
+import struct
 
 import pytest
 
@@ -74,3 +75,52 @@ def test_money_format():
     assert money(1234.5) == "$1,234"
     assert money(-50) == "-$50"
     assert money(None) == "-"
+
+
+OG_IMAGE = "https://latin-guru.github.io/crm-health-check/assets/og-image.png"
+OG_ALT = (
+    "CRM Health Check. CRM hygiene, CRM-vs-billing ARR reconciliation, "
+    "forecast and attribution for Bayline Loop, a fictional company. "
+    "Built by Kevin Gaviria."
+)
+
+
+def _png_ihdr(path):
+    """Return width, height and color type from a PNG IHDR chunk."""
+    data = path.read_bytes()
+    assert data.startswith(b"\x89PNG\r\n\x1a\n")
+    assert data[12:16] == b"IHDR"
+    width, height = struct.unpack(">II", data[16:24])
+    return width, height, data[25]
+
+
+def test_open_graph_preview_is_deployed_with_the_site(site):
+    """Link previews need absolute tags plus the 1200x627 image Pages will serve."""
+    image = site / "assets" / "og-image.png"
+    width, height, color_type = _png_ihdr(image)
+    assert (width, height) == (1200, 627)
+    assert color_type == 2  # truecolor, no alpha; transparent PNGs preview as a gray box
+    assert image.stat().st_size < 300 * 1024
+
+    index = (site / "index.html").read_text()
+    assert 'property="og:url" content="https://latin-guru.github.io/crm-health-check/"' in index
+    subpage = (site / "data-health.html").read_text()
+    assert (
+        'property="og:url" content="https://latin-guru.github.io/crm-health-check/data-health.html"'
+        in subpage
+    )
+    for href in PAGES:
+        html = (site / href).read_text()
+        for snippet in (
+            'property="og:type" content="website"',
+            'property="og:title" content="CRM Health Check"',
+            'property="og:description" content="CRM data health, pipeline, attribution and '
+            'CRM-vs-billing reconciliation for Bayline Loop, a fictional company. Sample data."',
+            f'property="og:image" content="{OG_IMAGE}"',
+            'property="og:image:width" content="1200"',
+            'property="og:image:height" content="627"',
+            f'property="og:image:alt" content="{OG_ALT}"',
+            'name="twitter:card" content="summary_large_image"',
+            f'name="twitter:image" content="{OG_IMAGE}"',
+        ):
+            assert snippet in html, (href, snippet)

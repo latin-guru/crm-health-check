@@ -4,7 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page_title }} · CRM Health Check</title>
-  <meta name="description" content="CRM data health, pipeline, attribution and CRM-vs-billing reconciliation for {{ settings.report.company_name }}, a fictional company. Sample data.">
+  {% set site_url = settings.report.site_url.rstrip("/") %}
+  {% set page_url = site_url + "/" if current == "index.html" else site_url + "/" + current %}
+  {% set image_url = site_url + "/assets/og-image.png" %}
+  {% set social_title = "CRM Health Check" %}
+  {% set social_description = "CRM data health, pipeline, attribution and CRM-vs-billing reconciliation for " ~ settings.report.company_name ~ ", a fictional company. Sample data." %}
+  {% set image_alt = "CRM Health Check. CRM hygiene, CRM-vs-billing ARR reconciliation, forecast and attribution for " ~ settings.report.company_name ~ ", a fictional company. Built by Kevin Gaviria." %}
+  <meta name="description" content="{{ social_description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CRM Health Check">
+  <meta property="og:title" content="{{ social_title }}">
+  <meta property="og:description" content="{{ social_description }}">
+  <meta property="og:url" content="{{ page_url }}">
+  <meta property="og:image" content="{{ image_url }}">
+  <meta property="og:image:secure_url" content="{{ image_url }}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="{{ image_alt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ social_title }}">
+  <meta name="twitter:description" content="{{ social_description }}">
+  <meta name="twitter:image" content="{{ image_url }}">
+  <meta name="twitter:image:alt" content="{{ image_alt }}">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
